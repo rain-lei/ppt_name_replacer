@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT奖状批量生成工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .output-dir-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status.processing {
+            background-color: #e3f2fd;
+            border: 1px solid #2196f3;
+            display: block;
+        }
+
+        .status.success {
+            background-color: #e8f5e8;
+            border: 1px solid #4caf50;
+            display: block;
+        }
+
+        .status.error {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PPT奖状批量生成工具</h1>
+
+        <form id="certificateForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="templateFile">选择PPT模板文件:</label>
+                <input type="file" id="templateFile" name="template" accept=".pptx" required>
+            </div>
+
+            <div class="form-group">
+                <label for="excelFile">选择Excel数据文件:</label>
+                <input type="file" id="excelFile" name="excel" accept=".xlsx,.xls" required>
+            </div>
+
+            <div class="output-dir-group">
+                <label for="outputDir">输出目录名:</label>
+                <input type="text" id="outputDir" name="output_dir" value="批量生成的奖状" required>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="convertToPdf" name="convert_to_pdf" value="true">
+                <label for="convertToPdf">同时转换为PDF</label>
+            </div>
+
+            <button type="submit">生成奖状</button>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </form>
+
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        document.getElementById('certificateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            // 显示处理状态
+            showStatus('正在处理文件...', 'processing');
+            showProgress(10);
+
+            // 发送请求到后端
+            fetch('/generate', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showProgress(100);
+                if (data.error) {
+                    showStatus(data.error, 'error');
+                } else {
+                    showStatus(`${data.message}。请稍后下载生成的文件。`, 'success');
+
+                    // 这里可以实现文件下载逻辑，但在演示中只是显示成功消息
+                }
+            })
+            .catch(error => {
+                showStatus('发生错误: ' + error.message, 'error');
+            });
+        });
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function showProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+
+            progressBar.style.display = 'block';
+            progressFill.style.width = percent + '%';
+        }
+    </script>
+</body>
+</html>
