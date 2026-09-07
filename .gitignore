@@ -44,3 +44,5 @@ Thumbs.db
 # *.xlsx
 # *.pptx
 # *.xls
+.venv/
+.pytest_cache/

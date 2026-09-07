@@ -1,29 +1,27 @@
 @echo off
-REM PPT奖状批量生成工具快速启动脚本
-
-echo PPT奖状批量生成工具
-echo ========================
-echo.
-
-REM 检查Python是否已安装
-python --version >nul 2>&1
+chcp 65001 >nul
+setlocal
+cd /d "%~dp0"
+echo PPT 奖状批量生成工具
+python -c "import sys; sys.exit(sys.version_info < (3, 10))" >nul 2>&1
 if errorlevel 1 (
-    echo 错误: 未找到Python，请先安装Python 3.6+
+    echo 请先安装 Python 3.10 或更高版本，并将 Python 加入 PATH。
     pause
     exit /b 1
 )
-
-REM 检查依赖是否已安装
-echo 正在检查依赖...
-python -c "import pptx, openpyxl" >nul 2>&1
-if errorlevel 1 (
-    echo 未安装所需依赖，正在安装...
-    pip install -r requirements.txt
+if not exist ".venv\Scripts\python.exe" (
+    python -m venv .venv
+    if errorlevel 1 (
+        echo 创建虚拟环境失败。
+        pause
+        exit /b 1
+    )
 )
-
-REM 运行主程序
-echo.
-echo 启动PPT奖状批量生成工具...
-python optimized_ppt_certificates.py
-
+".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if errorlevel 1 (
+    echo 依赖安装失败，请检查网络连接后重试。
+    pause
+    exit /b 1
+)
+".venv\Scripts\python.exe" run.py
 pause

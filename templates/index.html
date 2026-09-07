@@ -3,203 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PPT奖状批量生成工具</title>
+    <title>PPT 奖状批量生成工具</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            color: #555;
-        }
-
-        input[type="file"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        button {
-            width: 100%;
-            padding: 15px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-
-        button:hover {
-            background-color: #45a049;
-        }
-
-        .output-dir-group {
-            margin-bottom: 20px;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-
-        .status {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 5px;
-            display: none;
-        }
-
-        .status.processing {
-            background-color: #e3f2fd;
-            border: 1px solid #2196f3;
-            display: block;
-        }
-
-        .status.success {
-            background-color: #e8f5e8;
-            border: 1px solid #4caf50;
-            display: block;
-        }
-
-        .status.error {
-            background-color: #ffebee;
-            border: 1px solid #f44336;
-            display: block;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background-color: #f0f0f0;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 10px;
-            display: none;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background-color: #4CAF50;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 48px 20px; background: #f3f6fa; color: #20334a; font-family: "Microsoft YaHei", system-ui, sans-serif; line-height: 1.6; }
+        main { max-width: 720px; margin: auto; }
+        .eyebrow { color: #166b62; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+        h1 { font-size: clamp(26px, 5vw, 36px); margin: 8px 0; }
+        .intro, .hint { color: #617187; }
+        .intro { margin: 0 0 28px; }
+        form { background: white; padding: 30px; border: 1px solid #dfe6ee; border-radius: 18px; box-shadow: 0 8px 30px #20334a08; }
+        .field { margin-bottom: 24px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+        input[type="file"], input[type="text"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid #ccd6e2; border-radius: 8px; font: inherit; background: #fbfcfe; color: inherit; }
+        input[type="file"]::file-selector-button { border: 0; background: #e8efF5; padding: 8px 12px; border-radius: 5px; margin-right: 12px; color: #20334a; cursor: pointer; }
+        input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #63b8ad; outline-offset: 3px; }
+        .hint { font-size: 13px; margin: 6px 0 0; }
+        code { background: #eaf4f1; padding: 2px 6px; border-radius: 4px; color: #166b62; }
+        .row { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .check { display: flex; gap: 10px; align-items: center; margin: 16px 0; }
+        .check label { margin: 0; font-weight: normal; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: #167568; }
+        button { width: 100%; border: 0; border-radius: 9px; padding: 15px; margin-top: 18px; background: #167568; color: white; font: inherit; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0e6055; }
+        button:disabled { opacity: .65; cursor: wait; }
+        .status { margin-top: 20px; padding: 16px; border-radius: 9px; overflow-wrap: anywhere; }
+        .processing { color: #214f83; background: #e9f2ff; }
+        .success { color: #16634e; background: #e4f5ec; }
+        .error { color: #9b3030; background: #fff0ef; }
+        #downloadLink { display: inline-block; margin-top: 12px; color: #116b60; font-weight: 600; }
+        #downloadLink[hidden], [hidden] { display: none; }
+        footer { color: #6c7888; font-size: 13px; margin-top: 22px; text-align: center; }
+        @media (max-width: 520px) { body { padding: 24px 14px; } form { padding: 20px; } .row { grid-template-columns: 1fr; gap: 0; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>PPT奖状批量生成工具</h1>
-
-        <form id="certificateForm" enctype="multipart/form-data">
-            <div class="form-group">
-                <label for="templateFile">选择PPT模板文件:</label>
-                <input type="file" id="templateFile" name="template" accept=".pptx" required>
+<main>
+    <div class="eyebrow">CERTIFICATE STUDIO</div>
+    <h1>让每一份荣誉，都有专属姓名。</h1>
+    <p class="intro">上传奖状模板与姓名表，一次生成，打包下载。</p>
+    <form id="certificateForm" enctype="multipart/form-data">
+        <div class="field">
+            <label for="templateFile">01 · PPT 奖状模板</label>
+            <input type="file" id="templateFile" name="template" accept=".pptx" required aria-describedby="templateHint">
+            <p class="hint" id="templateHint">在文本框或表格中填写 <code>&lt;&lt;name&gt;&gt;</code>，生成时自动替换。</p>
+        </div>
+        <div class="field">
+            <label for="excelFile">02 · Excel 姓名表</label>
+            <input type="file" id="excelFile" name="excel" accept=".xlsx" required aria-describedby="excelHint">
+            <p class="hint" id="excelHint">读取活动工作表，默认第一列、第二行起。仅支持 .xlsx；上传总大小最多 16 MB。</p>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label for="column">姓名列</label>
+                <input type="number" id="column" name="column" value="1" min="1" max="16384" required>
+                <p class="hint">A 列 = 1，B 列 = 2</p>
             </div>
-
-            <div class="form-group">
-                <label for="excelFile">选择Excel数据文件:</label>
-                <input type="file" id="excelFile" name="excel" accept=".xlsx,.xls" required>
+            <div class="field">
+                <label for="outputDir">压缩包内文件夹名称</label>
+                <input type="text" id="outputDir" name="output_dir" value="批量生成的奖状" maxlength="80" required>
             </div>
+        </div>
+        <div class="check">
+            <input type="checkbox" id="noHeader" name="no_header" value="true">
+            <label for="noHeader">姓名表没有标题行，从第一行开始读取</label>
+        </div>
+        <div class="check">
+            <input type="checkbox" id="convertToPdf" name="convert_to_pdf" value="true" aria-describedby="pdfHint">
+            <label for="convertToPdf">同时生成 PDF</label>
+        </div>
+        <p class="hint" id="pdfHint">PDF 需要服务器运行 Windows，并安装 Microsoft PowerPoint 和 pywin32。</p>
+        <button type="submit" id="generateButton">生成并下载奖状</button>
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        <a id="downloadLink" hidden download="certificates.zip">再次下载 ZIP 压缩包</a>
+    </form>
+    <footer>单次最多 1,000 份 · 保留模板格式 · 重名自动编号</footer>
+</main>
+<script>
+    const form = document.getElementById('certificateForm');
+    const button = document.getElementById('generateButton');
+    const downloadLink = document.getElementById('downloadLink');
+    let downloadUrl = null;
+    let busy = false;
 
-            <div class="output-dir-group">
-                <label for="outputDir">输出目录名:</label>
-                <input type="text" id="outputDir" name="output_dir" value="批量生成的奖状" required>
-            </div>
+    function showStatus(message, type) {
+        const status = document.getElementById('status');
+        status.textContent = message;
+        status.className = 'status ' + type;
+        status.hidden = false;
+    }
 
-            <div class="form-group checkbox-group">
-                <input type="checkbox" id="convertToPdf" name="convert_to_pdf" value="true">
-                <label for="convertToPdf">同时转换为PDF</label>
-            </div>
-
-            <button type="submit">生成奖状</button>
-
-            <div class="progress-bar" id="progressBar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-        </form>
-
-        <div id="status" class="status"></div>
-    </div>
-
-    <script>
-        document.getElementById('certificateForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const formData = new FormData(this);
-
-            // 显示处理状态
-            showStatus('正在处理文件...', 'processing');
-            showProgress(10);
-
-            // 发送请求到后端
-            fetch('/generate', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                showProgress(100);
-                if (data.error) {
-                    showStatus(data.error, 'error');
-                } else {
-                    showStatus(`${data.message}。请稍后下载生成的文件。`, 'success');
-
-                    // 这里可以实现文件下载逻辑，但在演示中只是显示成功消息
-                }
-            })
-            .catch(error => {
-                showStatus('发生错误: ' + error.message, 'error');
-            });
-        });
-
-        function showStatus(message, type) {
-            const statusDiv = document.getElementById('status');
-            statusDiv.textContent = message;
-            statusDiv.className = `status ${type}`;
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const template = document.getElementById('templateFile').files[0];
+        const excel = document.getElementById('excelFile').files[0];
+        if (!template || !excel) {
+            showStatus('请先选择模板和姓名表。', 'error');
+            return;
         }
-
-        function showProgress(percent) {
-            const progressBar = document.getElementById('progressBar');
-            const progressFill = document.getElementById('progressFill');
-
-            progressBar.style.display = 'block';
-            progressFill.style.width = percent + '%';
+        if (template.size + excel.size > 16 * 1024 * 1024) {
+            showStatus('上传文件总大小不能超过 16 MB。', 'error');
+            return;
         }
-    </script>
+        if (downloadUrl) {
+            URL.revokeObjectURL(downloadUrl);
+            downloadUrl = null;
+        }
+        downloadLink.hidden = true;
+        downloadLink.removeAttribute('href');
+        busy = true;
+        button.disabled = true;
+        button.textContent = '正在生成，请稍候…';
+        form.setAttribute('aria-busy', 'true');
+        showStatus('正在上传并生成奖状，完成后将自动下载 ZIP 文件。', 'processing');
+        try {
+            const response = await fetch('/generate', { method: 'POST', body: new FormData(form) });
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.error || '生成失败（HTTP ' + response.status + '），请稍后重试。');
+            }
+            if (!(response.headers.get('Content-Type') || '').includes('application/zip')) {
+                throw new Error('服务器没有返回可下载的 ZIP 文件，请重试。');
+            }
+            const blob = await response.blob();
+            downloadUrl = URL.createObjectURL(blob);
+            downloadLink.href = downloadUrl;
+            downloadLink.hidden = false;
+            downloadLink.click();
+            const count = response.headers.get('X-Certificate-Count');
+            showStatus('已生成' + (count ? ' ' + count + ' 份奖状' : '奖状') + '。若下载未开始，请点击下方链接。', 'success');
+        } catch (error) {
+            showStatus(error.message || '网络连接失败，请检查服务是否仍在运行。', 'error');
+        } finally {
+            busy = false;
+            button.disabled = false;
+            button.textContent = '生成并下载奖状';
+            form.removeAttribute('aria-busy');
+        }
+    });
+    window.addEventListener('pagehide', () => {
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    });
+</script>
 </body>
 </html>
