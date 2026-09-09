@@ -1,5 +1,6 @@
 """Run with: python -m unittest discover -s tests -v"""
 import io
+import os
 from pathlib import Path
 import random
 import subprocess
@@ -304,6 +305,25 @@ class PdfTests(Fixtures):
 
 
 class CliTests(Fixtures):
+    def test_chinese_output_with_legacy_windows_encoding(self):
+        script = Path(core.__file__).resolve()
+        environment = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        result = subprocess.run(
+            [sys.executable, str(script), "-t", str(self.template()), "-e", str(self.excel()),
+             "-o", str(self.root / "中文奖状")],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=30, env=environment,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("成功生成 2 份 PPT", result.stdout.decode("utf-8"))
+        self.assertEqual(len(list((self.root / "中文奖状").glob("*.pptx"))), 2)
+        failure = subprocess.run(
+            [sys.executable, str(script), "-t", "missing.pptx", "-e", "missing.xlsx"],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=30, env=environment,
+        )
+        self.assertEqual(failure.returncode, 1)
+        self.assertIn("错误:", failure.stderr.decode("utf-8"))
+        self.assertNotIn(b"UnicodeEncodeError", failure.stderr)
+
     def test_explicit_arguments_do_not_prompt(self):
         script = Path(core.__file__).resolve()
         result = subprocess.run(

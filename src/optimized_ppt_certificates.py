@@ -215,6 +215,11 @@ def _choose_file(suffix, label):
 
 
 def main(argv=None):
+    # Windows redirected streams may default to cp1252, which cannot encode
+    # Chinese status messages. Configure only CLI-owned streams, not imports.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description="批量生成个性化 PPT 奖状")
     parser.add_argument("--template", "-t", help="PPT 模板路径 (.pptx)")
     parser.add_argument("--excel", "-e", help="Excel 路径 (.xlsx)")
